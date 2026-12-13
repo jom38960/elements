@@ -1,108 +1,535 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<link rel="manifest" href="manifest.json">
-<title>Éléments — apprendre le tableau périodique</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mendeleïev, le jeu</title>
+<meta name="claude:search" content="Jeu pour apprendre par cœur la table périodique des éléments de Mendeleïev. On joue à des quiz (symbole, nom, numéro atomique), on place les éléments sur la table et on fait des parties contre la montre, avec une progression par niveaux et une répétition espacée. Interface sombre façon laboratoire de nuit, tuiles colorées par famille chimique.">
+<meta name="theme-color" content="#0b0f1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--line:#293952;--accent:#70e1c1;--good:#64d6a5;--bad:#ff7b83;--radius:18px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#213451 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-button{font:inherit;cursor:pointer;border:0;color:inherit}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.app{max-width:1180px;margin:auto;padding:20px 22px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#70e1c1,#5e9dff);display:grid;place-items:center;color:#071321;font-weight:900;font-size:19px;box-shadow:0 8px 30px #70e1c133}.brand h1{font-size:20px;letter-spacing:.08em;margin:0}.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:0}.topright{color:var(--muted);font-size:13px}
-.hero{padding:26px 28px;border:1px solid #30445e;border-radius:24px;background:linear-gradient(120deg,#1c3048,#142337 65%,#183b43);margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #70e1c122;border-radius:50%;right:-65px;top:-95px;box-shadow:0 0 0 25px #70e1c10b,0 0 0 50px #70e1c108}.eyebrow{color:var(--accent);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:9px 0 10px;max-width:650px}.hero p{color:#bdcbe0;max-width:650px;margin:0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.stat{background:#ffffff0d;border:1px solid #ffffff16;border-radius:12px;padding:9px 13px;min-width:105px}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
-.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px;margin-bottom:8px}.tab{background:transparent;color:var(--muted);padding:10px 15px;border-radius:12px;white-space:nowrap;font-weight:650}.tab.active{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px #344862}
-.view{display:none}.view.active{display:block}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:12px 0 16px}.section-head h3{margin:0;font-size:21px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.btn{padding:11px 16px;border-radius:12px;background:var(--accent);color:#082019;font-weight:800}.btn.secondary{background:#263850;color:var(--text);border:1px solid #3b506b}.btn:disabled{opacity:.45;cursor:not-allowed}
-.periodic-wrap{overflow-x:auto;padding:3px 2px 12px}.periodic{display:grid;grid-template-columns:repeat(18,minmax(45px,1fr));gap:5px;min-width:900px}.element{aspect-ratio:1/1;min-width:0;border-radius:9px;border:1px solid #ffffff18;background:var(--cat);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .15s,filter .15s;position:relative}.element:hover{transform:translateY(-3px);filter:brightness(1.18)}.element .num{font-size:9px;opacity:.8}.element .sym{font-size:clamp(13px,1.4vw,19px);font-weight:850;line-height:1}.element .ename{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.element.empty{visibility:hidden}.element.placeholder{background:#25354b;border:1px dashed #536780;color:#b9c9df}.element.learned:after{content:"✓";position:absolute;right:4px;top:2px;font-size:10px;color:#071b16;font-weight:900}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
-.detail{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:none}.detail.show{display:flex;gap:18px;align-items:center}.detail-symbol{font-size:42px;font-weight:900;min-width:70px;text-align:center}.detail h4{margin:0;font-size:20px}.detail p{margin:3px 0;color:var(--muted);font-size:13px}
-.quiz-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:16px}.quiz-card,.side-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}.progress{height:7px;background:#29384e;border-radius:10px;overflow:hidden;margin:12px 0 22px}.progress div{height:100%;width:0;background:linear-gradient(90deg,#70e1c1,#78a9ff);transition:width .25s}.q-label{color:var(--accent);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}.question{font-size:clamp(23px,3vw,32px);font-weight:800;margin:12px 0 20px;line-height:1.2}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{padding:14px 12px;text-align:left;background:#1d2c42;border:1px solid #344963;border-radius:12px;min-height:56px;font-weight:650}.answer:hover{border-color:var(--accent)}.answer.correct{background:#173d35;border-color:var(--good)}.answer.wrong{background:#45272f;border-color:var(--bad)}.feedback{min-height:28px;margin:14px 0 4px;color:var(--muted);font-size:14px}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}.quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.side-card h4{margin:0 0 8px}.side-card p{color:var(--muted);font-size:13px}.side-big{font-size:35px;font-weight:900;color:var(--accent);margin:14px 0 0}.mode-list{display:grid;gap:8px;margin-top:15px}.mode{padding:12px;border-radius:12px;background:#1c2b40;border:1px solid #344963;text-align:left}.mode.active{border-color:var(--accent);background:#203b45}.mode b{display:block}.mode small{color:var(--muted)}
-.learn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.learn-card{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:16px}.learn-card .n{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.1em}.learn-card h4{margin:6px 0}.learn-card p{color:var(--muted);font-size:13px;margin:0}
-.search{width:100%;max-width:340px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#23364d;border:1px solid #526982;padding:10px 16px;border-radius:12px;display:none;box-shadow:0 12px 40px #0007}
-footer{text-align:center;color:#71839e;font-size:11px;margin-top:30px}
-@media(max-width:720px){.app{padding:14px 13px 35px}.hero{padding:22px 20px}.topright{display:none}.quiz-layout{grid-template-columns:1fr}.learn-grid{grid-template-columns:1fr}.answers{grid-template-columns:1fr 1fr}.section-head{align-items:start;flex-direction:column}.search{max-width:none}.detail.show{align-items:flex-start}.periodic{min-width:850px}}
+:root{color-scheme:dark;--bg:#0b0f1c;--bg2:#131a2e;--bg3:#1c2540;--ink:#eef1fa;--mute:#9aa4c4;--acc:#ffd23f;--ok:#3ddc97;--ko:#ff5d73;--line:#283255;
+--a:#ff6b6b;--ae:#ffa94d;--t:#4dabf7;--p:#94d82d;--md:#38d9a9;--nm:#ffe066;--h:#f783ac;--g:#9775fa;--l:#e599f7;--ac:#a5d8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
-<header class="top"><div class="brand"><div class="logo">El</div><div><h1>ÉLÉMENTS</h1><small>La chimie, élémentaire.</small></div></div><div class="topright">Ton laboratoire de mémorisation · v1.0</div></header>
-<section class="hero"><div class="eyebrow">Apprendre à son rythme</div><h2>118 éléments. Une logique à découvrir.</h2><p>Explore le tableau, repère les familles et entraîne ta mémoire avec des mini-défis. Pas besoin de connaître la chimie pour commencer.</p><div class="stats"><div class="stat"><b id="knownStat">0 / 118</b><span>éléments découverts</span></div><div class="stat"><b id="scoreStat">0</b><span>bonnes réponses</span></div><div class="stat"><b id="streakStat">0</b><span>meilleure série</span></div></div></section>
-<nav class="tabs"><button class="tab active" data-tab="table">Le tableau</button><button class="tab" data-tab="quiz">S'entraîner</button><button class="tab" data-tab="guide">Comprendre</button></nav>
-<section id="table" class="view active">
-<div class="section-head"><div><h3>Le tableau périodique</h3><p>Touche une case pour découvrir l'élément. Fais défiler horizontalement sur mobile.</p></div><input id="search" class="search" placeholder="Rechercher un élément ou un symbole…"></div>
-<div class="legend" id="legend"></div><div class="periodic-wrap"><div class="periodic" id="periodic"></div></div>
-<div class="detail" id="detail"><div class="detail-symbol" id="dSym"></div><div><h4 id="dName"></h4><p id="dMeta"></p><p id="dDesc"></p></div></div>
-</section>
-<section id="quiz" class="view">
-<div class="section-head"><div><h3>Le laboratoire de mémoire</h3><p>Des questions courtes pour ancrer les symboles et les noms.</p></div></div>
-<div class="quiz-layout"><div class="quiz-card"><div class="q-label" id="qType">Défi · nom → symbole</div><div class="progress"><div id="progressBar"></div></div><div class="question" id="question">Quel est le symbole de l'oxygène ?</div><div class="answers" id="answers"></div><div class="feedback" id="feedback">Choisis une réponse pour commencer.</div><div class="quiz-actions"><span id="roundCount" style="color:var(--muted);font-size:12px">Question 1</span><button class="btn" id="next" disabled>Question suivante</button></div></div>
-<aside class="side-card"><h4>Choisir son entraînement</h4><p>Commence par les éléments les plus connus, puis élargis progressivement.</p><div class="mode-list"><button class="mode active" data-mode="easy"><b>Débutant</b><small>Les 20 premiers éléments</small></button><button class="mode" data-mode="all"><b>Table complète</b><small>Les 118 éléments</small></button><button class="mode" data-mode="symbols"><b>Symboles pièges</b><small>Les symboles moins intuitifs</small></button></div><div class="side-big" id="accuracy">—</div><p>Précision sur cette session</p></aside></div>
-</section>
-<section id="guide" class="view">
-<div class="section-head"><div><h3>Comprendre avant de mémoriser</h3><p>Le tableau n'est pas une liste arbitraire : son organisation raconte quelque chose.</p></div></div>
-<div class="learn-grid">
-<article class="learn-card"><div class="n">01 · LES LIGNES</div><h4>Les périodes</h4><p>Les 7 lignes indiquent le nombre de couches électroniques occupées par les électrons d'un atome.</p></article>
-<article class="learn-card"><div class="n">02 · LES COLONNES</div><h4>Les familles</h4><p>Les éléments d'une même colonne ont souvent des propriétés chimiques proches. Ils se comportent un peu comme des cousins.</p></article>
-<article class="learn-card"><div class="n">03 · LE NUMÉRO</div><h4>Le numéro atomique</h4><p>Il correspond au nombre de protons dans le noyau. Il définit l'identité de l'élément : 1 proton, c'est toujours de l'hydrogène.</p></article>
-<article class="learn-card"><div class="n">04 · LES MÉTAUX</div><h4>La grande majorité</h4><p>La plupart des éléments sont des métaux, situés à gauche et au centre. Ils conduisent généralement chaleur et électricité.</p></article>
-<article class="learn-card"><div class="n">05 · LES GAZ NOBLES</div><h4>La colonne 18</h4><p>Hélium, néon, argon… Ces gaz sont très peu réactifs dans les conditions ordinaires. Ils ferment chaque période.</p></article>
-<article class="learn-card"><div class="n">06 · LES TERRES RARES</div><h4>Les deux rangées du bas</h4><p>Lanthanoïdes et actinoïdes sont placés en dessous pour rendre le tableau plus compact. Ils appartiennent en réalité aux périodes 6 et 7.</p></article>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;font-size:19px;margin-right:auto}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--acc);color:#1a1400;font-style:normal;font-size:15px}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--bg3);font-weight:600;font-size:14px;white-space:nowrap}
+.pill b{color:var(--acc)}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg3)}
+.icon-btn svg{width:20px;height:20px}
+nav.tabs{display:flex;gap:6px;padding:10px 0}
+nav.tabs button{flex:1;min-height:44px;border-radius:12px;background:var(--bg2);font-weight:600;color:var(--mute);border:1px solid var(--line)}
+nav.tabs button[aria-selected=true]{background:var(--acc);color:#1a1400;border-color:var(--acc)}
+@media(max-width:420px){.pill.xp span{display:none}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="brand"><i>Md</i>Mendeleïev</div>
+    <div class="pill" title="Jours d'affilée"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff922b"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b id="streak">0</b></div>
+    <div class="pill xp"><b id="xp">0</b><span>XP</span></div>
+    <button class="icon-btn" id="mute" aria-label="Couper le son"></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="play" aria-selected="true">Jouer</button>
+    <button role="tab" data-v="table" aria-selected="false">La table</button>
+    <button role="tab" data-v="prog" aria-selected="false">Mes progrès</button>
+  </nav>
 </div>
-</section>
-<footer>ÉLÉMENTS · Outil pédagogique indépendant · Les couleurs représentent les grandes familles chimiques.</footer>
-</div><div class="toast" id="toast"></div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 0 26px}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--mute);max-width:52ch;margin:14px 0 0}
+.daily{position:relative;display:grid;place-items:center;min-height:260px}
+.daily .glow{position:absolute;inset:8% 14%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cc,var(--t)) 45%,transparent),transparent);filter:blur(10px)}
+.bigtile{position:relative;width:min(230px,62vw);aspect-ratio:1;border-radius:26px;padding:18px 20px;display:flex;flex-direction:column;background:linear-gradient(155deg,color-mix(in srgb,var(--cc) 34%,var(--bg2)),var(--bg2) 70%);border:2px solid var(--cc);box-shadow:0 30px 60px -20px #000;animation:float 6s ease-in-out infinite;text-align:left}
+.bigtile .z{font-family:Sora;font-weight:700;font-size:20px}
+.bigtile .s{font-family:Sora;font-weight:800;font-size:clamp(70px,20vw,104px);line-height:1;margin:auto 0 4px;color:var(--cc)}
+.bigtile .n{font-weight:600;font-size:18px}
+.bigtile .m{color:var(--mute);font-size:14px}
+.daily small{position:absolute;top:0;left:50%;transform:translateX(-50%);color:var(--mute);font-size:13px;white-space:nowrap}
+@keyframes float{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);gap:8px}.daily{min-height:240px;order:-1}}
+
+.lvl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.lvl-head h2,.modes-h{font-size:22px;font-weight:700}
+.levels{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.lv{flex:none;width:168px;scroll-snap-align:start;text-align:left;padding:14px;border-radius:16px;background:var(--bg2);border:2px solid var(--line);min-height:44px}
+.lv[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg2))}
+.lv b{display:block;font-family:Sora;font-size:15px}
+.lv span{display:block;color:var(--mute);font-size:13px;margin:2px 0 10px}
+.bar{height:7px;border-radius:9px;background:var(--bg3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:9px;transition:width .5s}
+.tip{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:var(--bg2);border-left:4px solid var(--acc);color:var(--ink);font-size:15px}
+.tip b{color:var(--acc)}
+
+.modes-h{margin:28px 0 12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;padding-bottom:40px}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:18px;background:var(--bg2);border:1px solid var(--line);transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-2px);border-color:var(--mc)}
+.mode .ic{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-family:Sora;font-weight:800;font-size:20px;background:color-mix(in srgb,var(--mc) 22%,var(--bg3));color:var(--mc)}
+.mode b{display:block;font-family:Sora;font-size:16px}
+.mode span{color:var(--mute);font-size:14px;line-height:1.35;display:block;margin-top:2px}
+</style>
+<main id="v-play" class="wrap view">
+  <section class="hero">
+    <div>
+      <h1>Apprends les 118 éléments, un niveau à la fois.</h1>
+      <p>Des parties courtes de dix questions. Le jeu repère les éléments qui te résistent et te les repropose plus souvent jusqu'à ce qu'ils rentrent.</p>
+    </div>
+    <button class="daily" id="daily" aria-label="Voir l'élément du jour">
+      <small>Élément du jour</small>
+      <div class="glow"></div>
+      <div class="bigtile" id="dailyTile"></div>
+    </button>
+  </section>
+
+  <div class="lvl-head"><h2>Choisis ton niveau</h2><span style="color:var(--mute);font-size:14px" id="lvlCount"></span></div>
+  <div class="levels" id="levels"></div>
+  <div class="tip" id="tip"></div>
+
+  <h2 class="modes-h">Choisis ton jeu</h2>
+  <div class="modes" id="modes"></div>
+</main>
+
+<style>
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(30px,1fr));grid-template-rows:repeat(7,auto) 14px repeat(2,auto);gap:3px;min-width:600px;padding:4px 2px 10px}
+.cell{position:relative;aspect-ratio:1;border-radius:6px;padding:2px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:color-mix(in srgb,var(--c) 20%,var(--bg2));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);transition:transform .12s,opacity .2s,background .2s}
+.cell .cz{position:absolute;top:1px;left:3px;font-size:clamp(7px,.8vw,10px);color:var(--mute)}
+.cell .cs{font-family:Sora;font-weight:700;font-size:clamp(11px,1.5vw,19px);line-height:1}
+.cell .cn{font-size:clamp(6px,.65vw,9px);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:900px){.cell .cn{display:none}}
+button.cell:hover{transform:scale(1.12);z-index:2}
+.cell.dim{opacity:.18}
+.cell.ph{background:transparent;border-style:dashed;color:var(--mute);font-size:10px}
+.cell.blank .cs,.cell.blank .cn,.cell.blank .cz{visibility:hidden}
+.cell.blank{background:var(--bg3);border-color:var(--line)}
+.cell.found{background:color-mix(in srgb,var(--ok) 35%,var(--bg2));border-color:var(--ok)}
+.cell.bad{animation:shake .35s;background:color-mix(in srgb,var(--ko) 40%,var(--bg2))}
+.cell.target{outline:3px solid var(--acc);z-index:3}
+.cell[data-m="1"]::after,.cell[data-m="2"]::after,.cell[data-m="3"]::after,.cell[data-m="4"]::after,.cell[data-m="5"]::after{content:"";position:absolute;bottom:2px;left:3px;right:3px;height:3px;border-radius:3px;background:var(--ok);opacity:calc(var(--mm)*1)}
+.glab{font-size:10px;color:var(--mute);text-align:center;align-self:end}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.cat{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
+.cat i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.cat[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--bg2))}
+.tbl-h{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:10px 0 12px}
+.tbl-h h2{font-size:clamp(24px,4vw,34px);font-weight:800}
+.tbl-h p{margin:0;color:var(--mute);font-size:14px}
+</style>
+<main id="v-table" class="wrap view hide">
+  <div class="tbl-h"><h2>La table périodique</h2><p>Touche un élément pour sa fiche. Touche une famille pour la mettre en lumière.</p></div>
+  <div class="cats" id="cats"></div>
+  <div class="scroll"><div class="ptable" id="fullTable"></div></div>
+  <p style="color:var(--mute);font-size:14px;margin:6px 0 40px">Ligne = période (le nombre de couches d'électrons). Colonne = groupe (les éléments d'une même colonne se ressemblent chimiquement). Les deux lignes du bas, lanthanides et actinides, se glissent en réalité dans la case 57-71 et 89-103.</p>
+</main>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 20px}
+.stat{padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.stat b{display:block;font-family:Sora;font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1}
+.stat span{color:var(--mute);font-size:14px}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend-m{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:0 0 10px}
+.legend-m i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.reset{margin:20px 0 40px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--mute)}
+#progTable .cell{--c:#4a5578}
+</style>
+<main id="v-prog" class="wrap view hide">
+  <div class="tbl-h"><h2 id="progTitle">Tes progrès</h2></div>
+  <div class="stats" id="stats"></div>
+  <div class="legend-m">
+    <span><i style="background:#2a3354"></i>Jamais vu</span>
+    <span><i style="background:#8a5a2b"></i>En cours</span>
+    <span><i style="background:#2f8f6a"></i>Connu</span>
+    <span><i style="background:var(--ok)"></i>Maîtrisé</span>
+  </div>
+  <div class="scroll"><div class="ptable" id="progTable"></div></div>
+  <button class="reset" id="reset">Remettre ma progression à zéro</button>
+</main>
+
+<style>
+#v-game{padding-top:4px;padding-bottom:40px}
+.gtop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.gtop .bar{flex:1;height:10px}
+.gtop .bar i{background:var(--acc)}
+.score{font-family:Sora;font-weight:700;font-size:18px;min-width:60px;text-align:right}
+.timer{font-family:Sora;font-weight:800;font-size:18px;color:var(--acc);min-width:44px;text-align:center}
+.combo{height:24px;text-align:center;font-family:Sora;font-weight:700;color:var(--acc);font-size:15px;transition:transform .2s}
+.combo.pop{transform:scale(1.3)}
+.q{display:grid;place-items:center;text-align:center;gap:10px;padding:8px 0 20px}
+.q .ask{color:var(--mute);font-size:16px}
+.qtile{width:min(170px,44vw);aspect-ratio:1;border-radius:22px;display:grid;place-items:center;background:linear-gradient(155deg,color-mix(in srgb,var(--cc) 30%,var(--bg2)),var(--bg2));border:2px solid var(--cc);font-family:Sora;font-weight:800;font-size:clamp(56px,16vw,86px);color:var(--cc);animation:pop .3s}
+.qtile.word{width:auto;min-width:min(260px,80vw);aspect-ratio:auto;padding:22px 28px;font-size:clamp(28px,8vw,44px);color:var(--ink)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto}
+.ch{min-height:68px;padding:12px;border-radius:16px;background:var(--bg2);border:2px solid var(--line);font-family:Sora;font-weight:700;font-size:clamp(17px,4.4vw,22px);transition:transform .1s,background .2s,border-color .2s}
+.ch:hover:not(:disabled){border-color:var(--mute)}
+.ch:active:not(:disabled){transform:scale(.97)}
+.ch.ok{background:color-mix(in srgb,var(--ok) 28%,var(--bg2));border-color:var(--ok)}
+.ch.ko{background:color-mix(in srgb,var(--ko) 28%,var(--bg2));border-color:var(--ko);animation:shake .35s}
+.ch:disabled{cursor:default}
+.ch.sym{font-size:clamp(24px,6vw,30px)}
+.fb{max-width:640px;margin:16px auto 0;padding:14px 16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);display:flex;gap:14px;align-items:center;min-height:76px}
+.fb .mini{flex:none;width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-family:Sora;font-weight:800;font-size:22px;background:color-mix(in srgb,var(--cc) 25%,var(--bg3));color:var(--cc);border:1px solid var(--cc)}
+.fb p{margin:0;font-size:15px;line-height:1.4}
+.fb p b{font-family:Sora}
+.fb .next{margin-left:auto;flex:none;min-height:48px;padding:0 18px;border-radius:12px;background:var(--acc);color:#1a1400;font-weight:700}
+#placeWrap .ptable{min-width:0;gap:2px;grid-template-columns:repeat(18,minmax(0,1fr))}
+#placeWrap .cell{aspect-ratio:auto;min-height:clamp(34px,6vw,54px);border-radius:4px;padding:1px}
+#placeWrap .cell .cs{font-size:clamp(9px,1.6vw,17px)}
+#placeWrap .cell .cz,#placeWrap .cell .cn{display:none}
+#placeWrap .cell.ph{font-size:0}
+</style>
+<main id="v-game" class="wrap view hide">
+  <div class="gtop">
+    <button class="icon-btn" id="quit" aria-label="Quitter la partie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="bar"><i id="gbar"></i></div>
+    <div class="timer hide" id="timer">60</div>
+    <div class="score" id="gscore">0</div>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="scroll hide" id="placeWrap"><div class="ptable" id="placeTable"></div></div>
+  <div class="fb hide" id="fb"></div>
+</main>
+
+<style>
+#v-end{text-align:center;padding:30px 16px 50px}
+.stars{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.stars svg{width:clamp(48px,13vw,72px);height:auto;fill:var(--bg3);transition:fill .3s}
+.stars svg.on{fill:var(--acc);animation:pop .4s backwards}
+#v-end h2{font-size:clamp(30px,6vw,46px);font-weight:800}
+.endsub{color:var(--mute);margin:10px 0 24px}
+.endnums{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.endnums div{min-width:110px;padding:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.endnums b{display:block;font-family:Sora;font-size:28px}
+.endnums span{font-size:13px;color:var(--mute)}
+.miss{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:640px;margin:0 auto 26px}
+.miss button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.miss i{font-style:normal;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-family:Sora;font-weight:700;background:color-mix(in srgb,var(--cc) 25%,var(--bg3));color:var(--cc)}
+.endbtns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;font-size:16px;background:var(--bg3);border:1px solid var(--line)}
+.btn.main{background:var(--acc);color:#1a1400;border-color:var(--acc)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<main id="v-end" class="view hide">
+  <div class="stars" id="stars"></div>
+  <h2 id="endTitle"></h2>
+  <p class="endsub" id="endSub"></p>
+  <div class="endnums" id="endNums"></div>
+  <div id="missWrap"></div>
+  <div class="endbtns">
+    <button class="btn main" id="again">Rejouer</button>
+    <button class="btn" id="home">Retour au menu</button>
+  </div>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#05070ecc;backdrop-filter:blur(6px)}
+.card{position:relative;width:min(420px,100%);border-radius:24px;padding:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,var(--bg2)),var(--bg2) 60%);border:2px solid var(--cc);animation:pop .25s}
+.card .top{display:flex;gap:16px;align-items:center}
+.card .t{flex:none;width:96px;height:96px;border-radius:18px;display:grid;place-items:center;font-family:Sora;font-weight:800;font-size:44px;color:var(--cc);background:var(--bg);border:1px solid var(--cc)}
+.card h3{font-size:28px;font-weight:800}
+.card .cat2{color:var(--cc);font-weight:600;font-size:14px;margin-top:6px}
+.card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.card dl div{padding:10px 12px;border-radius:12px;background:#0b0f1c88}
+.card dt{font-size:12px;color:var(--mute)}
+.card dd{margin:0;font-weight:600;font-family:Sora}
+.card .fact{margin:14px 0 0;font-size:15px}
+.card .acts{display:flex;gap:10px;margin-top:16px}
+.card .acts button{flex:1;min-height:46px;border-radius:12px;background:var(--bg3);font-weight:600}
+.card .x{position:absolute;top:10px;right:10px}
+</style>
+<div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-label="Fiche de l'élément"><div class="card" id="card"></div></div>
+<div class="confetti" id="confetti"></div>
+
 <script>
-const raw = [
-[1,"H","Hydrogène","nonmetal",1,1],[2,"He","Hélium","noble",1,18],
-[3,"Li","Lithium","alkali",2,1],[4,"Be","Béryllium","alkaline",2,2],[5,"B","Bore","metalloid",2,13],[6,"C","Carbone","nonmetal",2,14],[7,"N","Azote","nonmetal",2,15],[8,"O","Oxygène","nonmetal",2,16],[9,"F","Fluor","halogen",2,17],[10,"Ne","Néon","noble",2,18],
-[11,"Na","Sodium","alkali",3,1],[12,"Mg","Magnésium","alkaline",3,2],[13,"Al","Aluminium","post",3,13],[14,"Si","Silicium","metalloid",3,14],[15,"P","Phosphore","nonmetal",3,15],[16,"S","Soufre","nonmetal",3,16],[17,"Cl","Chlore","halogen",3,17],[18,"Ar","Argon","noble",3,18],
-[19,"K","Potassium","alkali",4,1],[20,"Ca","Calcium","alkaline",4,2],[21,"Sc","Scandium","transition",4,3],[22,"Ti","Titane","transition",4,4],[23,"V","Vanadium","transition",4,5],[24,"Cr","Chrome","transition",4,6],[25,"Mn","Manganèse","transition",4,7],[26,"Fe","Fer","transition",4,8],[27,"Co","Cobalt","transition",4,9],[28,"Ni","Nickel","transition",4,10],[29,"Cu","Cuivre","transition",4,11],[30,"Zn","Zinc","transition",4,12],[31,"Ga","Gallium","post",4,13],[32,"Ge","Germanium","metalloid",4,14],[33,"As","Arsenic","metalloid",4,15],[34,"Se","Sélénium","nonmetal",4,16],[35,"Br","Brome","halogen",4,17],[36,"Kr","Krypton","noble",4,18],
-[37,"Rb","Rubidium","alkali",5,1],[38,"Sr","Strontium","alkaline",5,2],[39,"Y","Yttrium","transition",5,3],[40,"Zr","Zirconium","transition",5,4],[41,"Nb","Niobium","transition",5,5],[42,"Mo","Molybdène","transition",5,6],[43,"Tc","Technétium","transition",5,7],[44,"Ru","Ruthénium","transition",5,8],[45,"Rh","Rhodium","transition",5,9],[46,"Pd","Palladium","transition",5,10],[47,"Ag","Argent","transition",5,11],[48,"Cd","Cadmium","transition",5,12],[49,"In","Indium","post",5,13],[50,"Sn","Étain","post",5,14],[51,"Sb","Antimoine","metalloid",5,15],[52,"Te","Tellure","metalloid",5,16],[53,"I","Iode","halogen",5,17],[54,"Xe","Xénon","noble",5,18],
-[55,"Cs","Césium","alkali",6,1],[56,"Ba","Baryum","alkaline",6,2],[57,"La","Lanthane","lanth",8,3],[58,"Ce","Cérium","lanth",8,4],[59,"Pr","Praséodyme","lanth",8,5],[60,"Nd","Néodyme","lanth",8,6],[61,"Pm","Prométhium","lanth",8,7],[62,"Sm","Samarium","lanth",8,8],[63,"Eu","Europium","lanth",8,9],[64,"Gd","Gadolinium","lanth",8,10],[65,"Tb"," terbium","lanth",8,11],[66,"Dy","Dysprosium","lanth",8,12],[67,"Ho","Holmium","lanth",8,13],[68,"Er","Erbium","lanth",8,14],[69,"Tm","Thulium","lanth",8,15],[70,"Yb","Ytterbium","lanth",8,16],[71,"Lu","Lutécium","lanth",8,17],
-[72,"Hf","Hafnium","transition",6,4],[73,"Ta","Tantale","transition",6,5],[74,"W","Tungstène","transition",6,6],[75,"Re","Rhénium","transition",6,7],[76,"Os","Osmium","transition",6,8],[77,"Ir","Iridium","transition",6,9],[78,"Pt","Platine","transition",6,10],[79,"Au","Or","transition",6,11],[80,"Hg","Mercure","transition",6,12],[81,"Tl","Thallium","post",6,13],[82,"Pb","Plomb","post",6,14],[83,"Bi","Bismuth","post",6,15],[84,"Po","Polonium","post",6,16],[85,"At","Astate","halogen",6,17],[86,"Rn","Radon","noble",6,18],
-[87,"Fr","Francium","alkali",7,1],[88,"Ra","Radium","alkaline",7,2],[89,"Ac","Actinium","act",9,3],[90,"Th","Thorium","act",9,4],[91,"Pa","Protactinium","act",9,5],[92,"U","Uranium","act",9,6],[93,"Np","Neptunium","act",9,7],[94,"Pu","Plutonium","act",9,8],[95,"Am","Américium","act",9,9],[96,"Cm","Curium","act",9,10],[97,"Bk","Berkélium","act",9,11],[98,"Cf","Californium","act",9,12],[99,"Es","Einsteinium","act",9,13],[100,"Fm","Fermium","act",9,14],[101,"Md","Mendélévium","act",9,15],[102,"No","Nobélium","act",9,16],[103,"Lr","Lawrencium","act",9,17],
-[104,"Rf","Rutherfordium","transition",7,4],[105,"Db","Dubnium","transition",7,5],[106,"Sg","Seaborgium","transition",7,6],[107,"Bh","Bohrium","transition",7,7],[108,"Hs","Hassium","transition",7,8],[109,"Mt","Meitnérium","transition",7,9],[110,"Ds"," darmstadtium","transition",7,10],[111,"Rg","Roentgenium","transition",7,11],[112,"Cn","Copernicium","transition",7,12],[113,"Nh","Nihonium","post",7,13],[114,"Fl","Flérovium","post",7,14],[115,"Mc","Moscovium","post",7,15],[116,"Lv","Livermorium","post",7,16],[117,"Ts","Tennesse","halogen",7,17],[118,"Og","Oganesson","noble",7,18]
+{
+// ---------- Données ----------
+const RAW="H,Hydrogène,1.008,nm|He,Hélium,4.003,g|Li,Lithium,6.94,a|Be,Béryllium,9.012,ae|B,Bore,10.81,md|C,Carbone,12.011,nm|N,Azote,14.007,nm|O,Oxygène,15.999,nm|F,Fluor,18.998,h|Ne,Néon,20.180,g|Na,Sodium,22.990,a|Mg,Magnésium,24.305,ae|Al,Aluminium,26.982,p|Si,Silicium,28.085,md|P,Phosphore,30.974,nm|S,Soufre,32.06,nm|Cl,Chlore,35.45,h|Ar,Argon,39.948,g|K,Potassium,39.098,a|Ca,Calcium,40.078,ae|Sc,Scandium,44.956,t|Ti,Titane,47.867,t|V,Vanadium,50.942,t|Cr,Chrome,51.996,t|Mn,Manganèse,54.938,t|Fe,Fer,55.845,t|Co,Cobalt,58.933,t|Ni,Nickel,58.693,t|Cu,Cuivre,63.546,t|Zn,Zinc,65.38,t|Ga,Gallium,69.723,p|Ge,Germanium,72.630,md|As,Arsenic,74.922,md|Se,Sélénium,78.971,nm|Br,Brome,79.904,h|Kr,Krypton,83.798,g|Rb,Rubidium,85.468,a|Sr,Strontium,87.62,ae|Y,Yttrium,88.906,t|Zr,Zirconium,91.224,t|Nb,Niobium,92.906,t|Mo,Molybdène,95.95,t|Tc,Technétium,98,t|Ru,Ruthénium,101.07,t|Rh,Rhodium,102.91,t|Pd,Palladium,106.42,t|Ag,Argent,107.87,t|Cd,Cadmium,112.41,t|In,Indium,114.82,p|Sn,Étain,118.71,p|Sb,Antimoine,121.76,md|Te,Tellure,127.60,md|I,Iode,126.90,h|Xe,Xénon,131.29,g|Cs,Césium,132.91,a|Ba,Baryum,137.33,ae|La,Lanthane,138.91,l|Ce,Cérium,140.12,l|Pr,Praséodyme,140.91,l|Nd,Néodyme,144.24,l|Pm,Prométhium,145,l|Sm,Samarium,150.36,l|Eu,Europium,151.96,l|Gd,Gadolinium,157.25,l|Tb,Terbium,158.93,l|Dy,Dysprosium,162.50,l|Ho,Holmium,164.93,l|Er,Erbium,167.26,l|Tm,Thulium,168.93,l|Yb,Ytterbium,173.05,l|Lu,Lutécium,174.97,l|Hf,Hafnium,178.49,t|Ta,Tantale,180.95,t|W,Tungstène,183.84,t|Re,Rhénium,186.21,t|Os,Osmium,190.23,t|Ir,Iridium,192.22,t|Pt,Platine,195.08,t|Au,Or,196.97,t|Hg,Mercure,200.59,t|Tl,Thallium,204.38,p|Pb,Plomb,207.2,p|Bi,Bismuth,208.98,p|Po,Polonium,209,p|At,Astate,210,h|Rn,Radon,222,g|Fr,Francium,223,a|Ra,Radium,226,ae|Ac,Actinium,227,ac|Th,Thorium,232.04,ac|Pa,Protactinium,231.04,ac|U,Uranium,238.03,ac|Np,Neptunium,237,ac|Pu,Plutonium,244,ac|Am,Américium,243,ac|Cm,Curium,247,ac|Bk,Berkélium,247,ac|Cf,Californium,251,ac|Es,Einsteinium,252,ac|Fm,Fermium,257,ac|Md,Mendélévium,258,ac|No,Nobélium,259,ac|Lr,Lawrencium,262,ac|Rf,Rutherfordium,267,t|Db,Dubnium,268,t|Sg,Seaborgium,269,t|Bh,Bohrium,270,t|Hs,Hassium,277,t|Mt,Meitnérium,278,t|Ds,Darmstadtium,281,t|Rg,Roentgenium,282,t|Cn,Copernicium,285,t|Nh,Nihonium,286,p|Fl,Flérovium,289,p|Mc,Moscovium,290,p|Lv,Livermorium,293,p|Ts,Tennesse,294,h|Og,Oganesson,294,g";
+const CATS={a:"Métal alcalin",ae:"Métal alcalino-terreux",t:"Métal de transition",p:"Métal pauvre",md:"Métalloïde",nm:"Non-métal",h:"Halogène",g:"Gaz noble",l:"Lanthanide",ac:"Actinide"};
+const FACTS={H:"L'élément le plus abondant de l'Univers : c'est le carburant des étoiles.",He:"Plus léger que l'air, il fait flotter les ballons et rend la voix aiguë.",Li:"Le cœur des batteries de téléphones et de voitures électriques.",C:"La base de toute la chimie du vivant. Diamant et graphite sont deux formes de carbone.",N:"Il compose 78 % de l'air que tu respires.",O:"21 % de l'air. Avec l'hydrogène, il forme l'eau : H₂O.",F:"On le trouve sous forme de fluorure dans le dentifrice.",Ne:"Il donne leur lueur rouge-orangé aux enseignes lumineuses.",Na:"Avec le chlore, il forme le sel de table : NaCl.",Mg:"Brûle avec une lumière blanche éclatante, utilisée dans les feux d'artifice.",Al:"Léger et inoxydable : canettes, papier alu, avions.",Si:"Le sable en est plein, et toutes les puces électroniques aussi.",P:"Présent dans l'ADN et dans les engrais.",S:"Odeur d'œuf pourri quand il se combine à l'hydrogène.",Cl:"Utilisé pour désinfecter l'eau potable et l'eau des piscines.",Ar:"Le gaz noble le plus présent dans l'air (près de 1 %).",K:"Abondant dans les bananes. Son symbole vient du latin kalium.",Ca:"Os, dents, calcaire... et le tartre des eaux dures.",Ti:"Solide et léger : prothèses, cadres de vélo, avions.",Cr:"Le chromage rend les métaux brillants et inoxydables.",Mn:"Ajouté à l'acier pour le durcir ; on l'élimine aussi de l'eau potable.",Fe:"Le métal de l'acier. Son symbole vient du latin ferrum.",Co:"Donne le bleu profond du verre et de la porcelaine.",Ni:"Utilisé dans l'acier inoxydable et les pièces de monnaie.",Cu:"Excellent conducteur : fils électriques et tuyaux de plomberie.",Zn:"Protège l'acier de la rouille (galvanisation).",Ga:"Il fond dans la main : son point de fusion est d'environ 30 °C.",As:"Poison célèbre des romans policiers.",Br:"Un des deux seuls éléments liquides à température ambiante.",Kr:"Rien à voir avec Superman : c'est un gaz noble discret.",Ag:"Le meilleur conducteur électrique. Symbole latin : argentum.",Sn:"Mélangé au cuivre, il donne le bronze. Symbole latin : stannum.",I:"Désinfectant brun sur les plaies ; on en ajoute au sel.",Xe:"Éclaire les phares de voiture au xénon.",Cs:"Il sert à définir la seconde dans les horloges atomiques.",W:"Le métal au plus haut point de fusion : filaments d'ampoules.",Pt:"Métal précieux des pots catalytiques.",Au:"Ne rouille jamais. Symbole latin : aurum.",Hg:"Le seul métal liquide à température ambiante. Symbole : hydrargyrum.",Pb:"Ancien matériau des canalisations d'eau. Symbole latin : plumbum.",Rn:"Gaz radioactif qui peut s'accumuler dans les caves.",Ra:"Découvert par Marie et Pierre Curie.",Po:"Découvert par Marie Curie, nommé d'après la Pologne.",U:"Le combustible des centrales nucléaires.",Pu:"Nommé d'après Pluton, comme l'uranium d'après Uranus.",Md:"Nommé en l'honneur de Mendeleïev, l'inventeur de la table.",Sb:"Son symbole vient du latin stibium.",Nd:"Il fait les aimants les plus puissants (moteurs, écouteurs).",Fr:"Nommé d'après la France.",Og:"Le plus lourd élément connu, créé en laboratoire."};
+const E=RAW.split("|").map((r,i)=>{const[s,n,m,c]=r.split(",");const z=i+1;return{z,s,n,m,c,...pos(z)}});
+const BYZ=Object.fromEntries(E.map(e=>[e.z,e]));
+function pos(z){
+  let row,col;
+  if(z===1)return{row:1,col:1,p:1,g:1};
+  if(z===2)return{row:1,col:18,p:1,g:18};
+  const blk=(start,p)=>{const k=z-start;return k<2?{row:p,col:k+1,p,g:k+1}:{row:p,col:k+11,p,g:k+11}};
+  if(z<=10)return blk(3,2);
+  if(z<=18)return blk(11,3);
+  if(z<=36)return{row:4,col:z-18,p:4,g:z-18};
+  if(z<=54)return{row:5,col:z-36,p:5,g:z-36};
+  if(z<=56)return{row:6,col:z-54,p:6,g:z-54};
+  if(z<=71)return{row:9,col:z-54,p:6,g:3,f:1};
+  if(z<=86)return{row:6,col:z-68,p:6,g:z-68};
+  if(z<=88)return{row:7,col:z-86,p:7,g:z-86};
+  if(z<=103)return{row:10,col:z-86,p:7,g:3,f:1};
+  return{row:7,col:z-100,p:7,g:z-100};
+}
+const GAS=new Set(["H","He","N","O","F","Ne","Cl","Ar","Kr","Xe","Rn"]);
+const state=e=>GAS.has(e.s)?"Gaz":(e.s==="Br"||e.s==="Hg")?"Liquide":e.z>=100?"Inconnu (synthétique)":"Solide";
+const LEVELS=[
+ {n:"Niveau 1",d:"Éléments 1 à 10",a:1,b:10,tip:"<b>Astuce :</b> les dix premiers se récitent avec « <b>H</b>enri <b>He</b>ureux <b>Li</b>t <b>Be</b>aucoup <b>B</b>ien <b>C</b>hez <b>N</b>otre <b>O</b>ncle <b>F</b>ernand <b>Ne</b>stor »."},
+ {n:"Niveau 2",d:"Éléments 11 à 20",a:11,b:20,tip:"<b>Astuce :</b> période 3, « <b>Na</b>poléon <b>M</b>an<b>g</b>ea <b>Al</b>lègrement <b>Si</b>x <b>P</b>oulets <b>S</b>ans <b>Cl</b>aquer d'<b>Ar</b>gent ». Puis <b>K</b> (potassium) et <b>Ca</b> (calcium)."},
+ {n:"Niveau 3",d:"Éléments 21 à 36",a:21,b:36,tip:"<b>Astuce :</b> la série des métaux du quotidien s'enchaîne ici : <b>Fe</b> fer, <b>Co</b> cobalt, <b>Ni</b> nickel, <b>Cu</b> cuivre, <b>Zn</b> zinc, côte à côte dans cet ordre."},
+ {n:"Niveau 4",d:"Éléments 37 à 54",a:37,b:54,tip:"<b>Astuce :</b> repère les symboles latins : <b>Ag</b> argentum (argent), <b>Sn</b> stannum (étain), <b>Sb</b> stibium (antimoine)."},
+ {n:"Niveau 5",d:"Éléments 55 à 86",a:55,b:86,tip:"<b>Astuce :</b> les métaux précieux sont voisins : <b>Pt</b> platine, <b>Au</b> or (aurum), <b>Hg</b> mercure, puis <b>Pb</b> plomb (plumbum)."},
+ {n:"Niveau 6",d:"Éléments 87 à 118",a:87,b:118,tip:"<b>Astuce :</b> beaucoup portent un nom de savant ou de lieu : Curium (Curie), Einsteinium, Mendélévium, Américium, Francium..."},
+ {n:"Toute la table",d:"Les 118 éléments",a:1,b:118,tip:"<b>Le grand défi :</b> les 118 éléments mélangés. Commence par les niveaux pour poser les bases."}
 ];
-const names={nonmetal:"Autres non-métaux",noble:"Gaz nobles",alkali:"Métaux alcalins",alkaline:"Métaux alcalino-terreux",metalloid:"Métalloïdes",halogen:"Halogènes",transition:"Métaux de transition",post:"Métaux post-transition",lanth:"Lanthanoïdes",act:"Actinoïdes"};
-const colors={nonmetal:"#315d72",noble:"#496caa",alkali:"#9a563e",alkaline:"#a47a39",metalloid:"#647d4e",halogen:"#79549c",transition:"#315d88",post:"#537b78",lanth:"#795d8c",act:"#9a536e"};
-const elements=raw.map(x=>({n:x[0],s:x[1],name:x[2].replace(/^ | $/g,""),cat:x[3],r:x[4],c:x[5]}));
-const $=id=>document.getElementById(id);let selected=null,mode="easy",current=null,answered=false,round=0,correct=0,attempts=0,streak=0,best=0;
-let learned=JSON.parse(localStorage.getItem("el-learned")||"[]");
-let totalCorrect=Number(localStorage.getItem("el-correct")||0);
-function save(){localStorage.setItem("el-learned",JSON.stringify(learned));localStorage.setItem("el-correct",totalCorrect);$("knownStat").textContent=learned.length+" / 118";$("scoreStat").textContent=totalCorrect;$("streakStat").textContent=best}
-function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
-function buildTable(filter=""){
- const grid=$("periodic");grid.innerHTML="";
- const map=new Map(elements.map(e=>[e.r+"-"+e.c,e]));
- for(let r=1;r<=9;r++)for(let c=1;c<=18;c++){
-  const e=map.get(r+"-"+c);
-  if(!e){continue}
-  const show=!filter||e.name.toLocaleLowerCase("fr").includes(filter.toLocaleLowerCase("fr"))||e.s.toLowerCase().includes(filter.toLowerCase())||String(e.n)===filter;
-  const b=document.createElement("button");b.className="element"+(learned.includes(e.n)?" learned":"");b.style.cssText=`grid-row:${r};grid-column:${c};--cat:${colors[e.cat]};${show?"":"opacity:.13"}`;
-  b.innerHTML=`<span class="num">${e.n}</span><span class="sym">${e.s}</span><span class="ename">${e.name}</span>`;b.title=e.name;b.onclick=()=>showDetail(e);grid.append(b);
- }
+const MODES=[
+ {k:"sym",t:"Symbole → nom",d:"On te montre « Fe », tu trouves « Fer ».",ic:"Fe",c:"var(--t)"},
+ {k:"name",t:"Nom → symbole",d:"On te dit « Sodium », tu trouves « Na ».",ic:"Aa",c:"var(--a)"},
+ {k:"place",t:"Place-le sur la table",d:"Retrouve la case de l'élément dans la table vide.",ic:"▦",c:"var(--md)"},
+ {k:"num",t:"Numéro atomique",d:"Quel élément porte le numéro 26 ?",ic:"26",c:"var(--g)"},
+ {k:"chrono",t:"Contre la montre",d:"60 secondes, un maximum de bonnes réponses, les séries rapportent gros.",ic:"60",c:"var(--acc)"}
+];
+
+// ---------- Sauvegarde ----------
+const KEY="mendeleiev-v1";
+let S={box:{},xp:0,streak:0,last:"",best:{},level:0,mute:false,seen:{}};
+try{const r=localStorage.getItem(KEY);if(r)S={...S,...JSON.parse(r)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const box=z=>S.box[z]||0;
+
+// ---------- Son ----------
+let AC=null;
+function tone(f,d=.12,type="sine",v=.15,delay=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok:()=>{tone(660,.1);tone(990,.16,"sine",.13,.08)},ko:()=>{tone(200,.25,"triangle",.18)},win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,"sine",.14,i*.1))}};
+const $=id=>document.getElementById(id);
+const muteIcon=()=>{$("mute").innerHTML=S.mute?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';$("mute").setAttribute("aria-label",S.mute?"Activer le son":"Couper le son")};
+$("mute").onclick=()=>{S.mute=!S.mute;save();muteIcon()};
+
+// ---------- Utilitaires ----------
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cv=e=>`var(--${e.c})`;
+const fmtM=m=>String(m).replace(".",",");
+const pool=L=>E.filter(e=>e.z>=L.a&&e.z<=L.b);
+const pct=L=>{const p=pool(L);return Math.round(p.reduce((s,e)=>s+Math.min(box(e.z),3),0)/(p.length*3)*100)};
+
+function cellHTML(e,opt={}){
+  const tag=opt.btn?"button":"div";
+  return `<${tag} class="cell ${opt.cls||""}" data-z="${e.z}" style="grid-row:${e.row};grid-column:${e.col};--c:${opt.color||cv(e)}" ${opt.btn?`aria-label="${opt.label||e.n}"`:""}><span class="cz">${e.z}</span><span class="cs">${e.s}</span><span class="cn">${e.n}</span></${tag}>`;
 }
-function showDetail(e){selected=e;$("detail").classList.add("show");$("dSym").textContent=e.s;$("dSym").style.color=colors[e.cat];$("dName").textContent=e.name;$("dMeta").textContent=`N° atomique ${e.n} · Période ${e.r>7?(e.r===8?6:7):e.r} · Groupe ${e.c} · ${names[e.cat]}`;$("dDesc").textContent=`Son symbole est ${e.s}. ${e.n===1?"C'est le premier élément du tableau.":`Il possède ${e.n} proton${e.n>1?"s":""} dans son noyau.`}`;if(!learned.includes(e.n)){learned.push(e.n);save();buildTable($("search").value)}}
-function buildLegend(){$("legend").innerHTML=Object.entries(names).map(([k,v])=>`<span><i class="dot" style="background:${colors[k]}"></i>${v}</span>`).join("")}
-function pool(){if(mode==="easy")return elements.filter(e=>e.n<=20);if(mode==="symbols")return elements.filter(e=>["Na","K","Fe","Cu","Ag","Sn","Sb","W","Au","Hg","Pb"].includes(e.s));return elements}
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function newQuestion(){
- const p=pool();current=p[Math.floor(Math.random()*p.length)];answered=false;round++;
- const askSymbol=Math.random()>.45;$("qType").textContent=askSymbol?"Défi · nom → symbole":"Défi · symbole → nom";
- $("question").textContent=askSymbol?`Quel est le symbole de ${current.name} ?`:`À quel élément correspond ${current.s} ?`;
- let opts=shuffle([current,...shuffle(p.filter(e=>e.n!==current.n)).slice(0,3)]);
- $("answers").innerHTML="";opts.forEach(e=>{const b=document.createElement("button");b.className="answer";b.textContent=askSymbol?e.s:e.name;b.onclick=()=>answer(b,e,askSymbol);$("answers").append(b)});
- $("feedback").textContent="Choisis une réponse."; $("feedback").className="feedback";$("next").disabled=true;$("roundCount").textContent="Question "+round;$("progressBar").style.width=((round-1)%10+1)*10+"%";
+function tableHTML(build){
+  let h="";
+  h+=E.map(build).join("");
+  h+=`<div class="cell ph" style="grid-row:6;grid-column:3">57-71</div><div class="cell ph" style="grid-row:7;grid-column:3">89-103</div>`;
+  return h;
 }
-function answer(btn,e,askSymbol){if(answered)return;answered=true;attempts++;const ok=e.n===current.n;[...$("answers").children].forEach(b=>{if(b.textContent===(askSymbol?current.s:current.name))b.classList.add("correct");b.disabled=true});if(ok){btn.classList.add("correct");correct++;totalCorrect++;streak++;best=Math.max(best,streak);$("feedback").textContent="Exact. "+current.name+" — "+current.s+"."; $("feedback").className="feedback good"}else{btn.classList.add("wrong");streak=0;$("feedback").textContent=`Pas tout à fait. La bonne réponse est ${askSymbol?current.s:current.name}.`; $("feedback").className="feedback bad"}$("accuracy").textContent=Math.round(correct/attempts*100)+"%";$("next").disabled=false;save()}
-$("next").onclick=newQuestion;
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
-document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));mode=b.dataset.mode;round=0;newQuestion()});
-$("search").addEventListener("input",e=>buildTable(e.target.value.trim()));
-buildLegend();buildTable();save();newQuestion();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// ---------- Navigation ----------
+const views=["play","table","prog","game","end"];
+function show(v){views.forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelector("nav.tabs").parentElement.classList.toggle("hide",v==="game"||v==="end");if(v==="prog")renderProg();if(v==="play")renderPlay();window.scrollTo(0,0)}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// ---------- Accueil ----------
+function renderHeader(){$("xp").textContent=S.xp;const y=new Date();y.setDate(y.getDate()-1);$("streak").textContent=(S.last===today()||S.last===today(y))?S.streak:0}
+function daily(){const d=new Date();const seed=d.getFullYear()*372+d.getMonth()*31+d.getDate();const keys=Object.keys(FACTS).filter(k=>FACTS[k]);const s=keys[seed%keys.length];return E.find(e=>e.s===s)}
+function renderPlay(){
+  renderHeader();
+  const e=daily();
+  $("daily").style.setProperty("--cc",cv(e));
+  $("dailyTile").style.setProperty("--cc",cv(e));
+  $("dailyTile").innerHTML=`<span class="z">${e.z}</span><span class="s">${e.s}</span><span class="n">${e.n}</span><span class="m">${CATS[e.c]}</span>`;
+  $("daily").onclick=()=>openCard(e);
+  $("levels").innerHTML=LEVELS.map((L,i)=>`<button class="lv" data-i="${i}" aria-pressed="${i===S.level}"><b>${L.n}</b><span>${L.d}</span><div class="bar"><i style="width:${pct(L)}%"></i></div></button>`).join("");
+  document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{S.level=+b.dataset.i;save();renderPlay()});
+  const L=LEVELS[S.level];
+  $("tip").innerHTML=L.tip;
+  $("lvlCount").textContent=`${L.n} : ${pct(L)} % acquis`;
+  $("modes").innerHTML=MODES.map(m=>`<button class="mode" data-k="${m.k}" style="--mc:${m.c}"><span class="ic">${m.ic}</span><span><b>${m.t}</b><span>${m.d}</span></span></button>`).join("");
+  document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{tone(440,.05);start(b.dataset.k)});
+}
+
+// ---------- Table complète ----------
+let catOn=null;
+function renderTable(){
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="cat" data-k="${k}" style="--c:var(--${k})" aria-pressed="${catOn===k}"><i></i>${v}</button>`).join("");
+  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{catOn=catOn===b.dataset.k?null:b.dataset.k;renderTable()});
+  $("fullTable").innerHTML=tableHTML(e=>cellHTML(e,{btn:1,cls:catOn&&e.c!==catOn?"dim":""}));
+}
+$("fullTable").onclick=ev=>{const c=ev.target.closest(".cell[data-z]");if(c)openCard(BYZ[c.dataset.z])};
+
+// ---------- Progrès ----------
+const MCOL=["#2a3354","#8a5a2b","#8a5a2b","#2f8f6a","#2f8f6a","var(--ok)"];
+function renderProg(){
+  renderHeader();
+  const known=E.filter(e=>box(e.z)>=3).length,master=E.filter(e=>box(e.z)>=5).length,seen=E.filter(e=>S.seen[e.z]).length;
+  $("progTitle").textContent=known?`${known} élément${known>1?"s":""} sur 118 dans ta tête`:"Ta table est encore vide : à toi de la remplir";
+  $("stats").innerHTML=[[known,"connus"],[master,"maîtrisés"],[seen,"déjà rencontrés"],[S.xp,"points d'expérience"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("progTable").innerHTML=tableHTML(e=>cellHTML(e,{btn:1,color:MCOL[box(e.z)]}));
+}
+$("progTable").onclick=ev=>{const c=ev.target.closest(".cell[data-z]");if(c)openCard(BYZ[c.dataset.z])};
+let resetArm=false;
+$("reset").onclick=()=>{if(!resetArm){resetArm=true;$("reset").textContent="Touche encore pour confirmer";setTimeout(()=>{resetArm=false;$("reset").textContent="Remettre ma progression à zéro"},3000);return}S={...S,box:{},xp:0,streak:0,last:"",best:{},seen:{}};save();resetArm=false;$("reset").textContent="Remettre ma progression à zéro";renderProg()};
+
+// ---------- Fiche élément ----------
+function openCard(e){
+  const m=box(e.z),lab=["Jamais travaillé","En cours","En cours","Connu","Connu","Maîtrisé"][m];
+  $("card").style.setProperty("--cc",cv(e));
+  $("card").innerHTML=`<button class="icon-btn x" id="cx" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="top"><div class="t">${e.s}</div><div><h3>${e.n}</h3><div class="cat2">${CATS[e.c]}</div></div></div>
+  <dl><div><dt>Numéro atomique</dt><dd>${e.z}</dd></div><div><dt>Masse atomique</dt><dd>${fmtM(e.m)}</dd></div><div><dt>Période · groupe</dt><dd>${e.p} · ${e.f?"f":e.g}</dd></div><div><dt>À 20 °C</dt><dd>${state(e)}</dd></div></dl>
+  ${FACTS[e.s]?`<p class="fact">${FACTS[e.s]}</p>`:""}
+  <p class="fact" style="color:var(--mute);font-size:14px">Ton niveau : ${lab}</p>
+  <div class="acts"><button id="say">Écouter le nom</button><button id="cx2">Fermer</button></div>`;
+  $("modal").classList.remove("hide");
+  const close=()=>$("modal").classList.add("hide");
+  $("cx").onclick=close;$("cx2").onclick=close;
+  $("say").onclick=()=>{try{const u=new SpeechSynthesisUtterance(e.n);u.lang="fr-FR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}};
+  $("cx").focus();
+}
+$("modal").onclick=ev=>{if(ev.target===$("modal"))$("modal").classList.add("hide")};
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("modal").classList.add("hide")});
+
+// ---------- Moteur de jeu ----------
+let G=null,timerId=null;
+function pickWeighted(arr,avoid){
+  const c=arr.filter(e=>!avoid.includes(e.z));const list=c.length?c:arr;
+  const w=list.map(e=>{const b=box(e.z);return (6-b)**2+(S.seen[e.z]?0:4)});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<list.length;i++){r-=w[i];if(r<=0)return list[i]}
+  return list[list.length-1];
+}
+function distractors(e,mode){
+  const L=LEVELS[G.lvl];let cand=pool(L).filter(x=>x.z!==e.z);
+  if(cand.length<6)cand=E.filter(x=>x.z!==e.z&&Math.abs(x.z-e.z)<=12);
+  let out=[];
+  if(mode!=="num"){const same=shuffle(E.filter(x=>x.z!==e.z&&x.s[0]===e.s[0]&&Math.abs(x.z-e.z)<40));if(same.length&&Math.random()<.7)out.push(same[0])}
+  if(mode==="num"){const near=shuffle(E.filter(x=>x.z!==e.z&&Math.abs(x.z-e.z)<=2));out.push(...near.slice(0,2))}
+  for(const x of shuffle(cand)){if(out.length>=3)break;if(!out.includes(x))out.push(x)}
+  return shuffle([e,...out.slice(0,3)]);
+}
+function start(mode){
+  G={mode,lvl:S.level,i:0,total:mode==="chrono"?Infinity:10,score:0,good:0,asked:0,combo:0,maxCombo:0,miss:[],recent:[],lock:false,time:60};
+  show("game");
+  $("timer").classList.toggle("hide",mode!=="chrono");
+  $("gbar").style.width="0";
+  if(mode==="chrono"){$("timer").textContent="60";clearInterval(timerId);timerId=setInterval(()=>{G.time--;$("timer").textContent=G.time;$("gbar").style.width=(60-G.time)/60*100+"%";if(G.time<=10)tone(880,.04,"square",.05);if(G.time<=0){clearInterval(timerId);end()}},1000)}
+  next();
+}
+function next(){
+  if(!G)return;
+  if(G.i>=G.total){end();return}
+  G.lock=false;
+  const L=LEVELS[G.lvl];
+  const e=pickWeighted(pool(L),G.recent);
+  G.recent.push(e.z);if(G.recent.length>Math.min(4,pool(L).length-1))G.recent.shift();
+  let sub=G.mode;
+  if(sub==="chrono")sub=["sym","name","num"][Math.random()*3|0];
+  G.cur=e;G.sub=sub;
+  $("fb").classList.add("hide");
+  const q=$("q"),ch=$("choices"),pw=$("placeWrap");
+  ch.classList.toggle("hide",sub==="place");pw.classList.toggle("hide",sub!=="place");
+  if(sub==="sym"){q.innerHTML=`<div class="ask">Quel est cet élément ?</div><div class="qtile" style="--cc:${cv(e)}">${e.s}</div>`}
+  if(sub==="name"){q.innerHTML=`<div class="ask">Quel est le symbole de cet élément ?</div><div class="qtile word" style="--cc:${cv(e)}">${e.n}</div>`}
+  if(sub==="num"){q.innerHTML=`<div class="ask">Quel élément porte le numéro atomique</div><div class="qtile" style="--cc:var(--g)">${e.z}</div>`}
+  if(sub==="place"){
+    q.innerHTML=`<div class="ask">Touche la case de cet élément</div><div class="qtile word" style="--cc:${cv(e)};padding:14px 24px">${e.n}</div>`;
+    const inL=x=>x.z>=L.a&&x.z<=L.b;
+    $("placeTable").innerHTML=tableHTML(x=>cellHTML(x,{btn:1,cls:inL(x)?(G.found&&G.found.includes(x.z)?"found":"blank"):"dim",label:inL(x)?"Case vide":x.n}));
+    if(!G.found)G.found=[];
+    $("placeTable").querySelectorAll(".cell.found").forEach(c=>c.classList.remove("blank"));
+  } else {
+    const opts=distractors(e,sub);
+    const label=x=>sub==="name"?x.s:sub==="num"?`${x.n}`:x.n;
+    ch.innerHTML=opts.map(x=>`<button class="ch ${sub==="name"?"sym":""}" data-z="${x.z}">${label(x)}</button>`).join("");
+  }
+}
+$("choices").onclick=ev=>{const b=ev.target.closest(".ch");if(!b||G.lock)return;answer(+b.dataset.z===G.cur.z,b)};
+$("placeTable").onclick=ev=>{const c=ev.target.closest(".cell[data-z]");if(!c||G.lock)return;const L=LEVELS[G.lvl];const z=+c.dataset.z;if(z<L.a||z>L.b)return;answer(z===G.cur.z,c)};
+function answer(ok,el){
+  G.lock=true;G.asked++;G.i++;
+  const e=G.cur;S.seen[e.z]=1;
+  if(ok){
+    G.good++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+    const pts=10+Math.min(G.combo-1,5)*2;G.score+=pts;
+    S.box[e.z]=Math.min(5,box(e.z)+1);sfx.ok();
+    if(G.sub==="place"){el.classList.remove("blank");el.classList.add("found");G.found.push(e.z)}else el.classList.add("ok");
+    $("combo").textContent=G.combo>=2?`Série de ${G.combo}  +${pts}`:`+${pts}`;
+  } else {
+    G.combo=0;S.box[e.z]=Math.max(0,box(e.z)-2);sfx.ko();
+    if(!G.miss.includes(e.z))G.miss.push(e.z);
+    if(G.sub==="place"){el.classList.add("bad");const t=$("placeTable").querySelector(`.cell[data-z="${e.z}"]`);t.classList.remove("blank");t.classList.add("target");t.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+    else{el.classList.add("ko");document.querySelector(`.ch[data-z="${e.z}"]`).classList.add("ok")}
+    $("combo").textContent="";
+  }
+  $("combo").classList.add("pop");setTimeout(()=>$("combo").classList.remove("pop"),200);
+  document.querySelectorAll(".ch").forEach(b=>b.disabled=true);
+  save();
+  $("gscore").textContent=G.score;
+  if(G.mode!=="chrono")$("gbar").style.width=G.i/G.total*100+"%";
+  const fb=$("fb");fb.style.setProperty("--cc",cv(e));
+  const fact=FACTS[e.s]?` ${FACTS[e.s]}`:"";
+  fb.innerHTML=`<div class="mini">${e.s}</div><p><b>${e.n}</b>, n° ${e.z} · ${CATS[e.c].toLowerCase()}.${ok?"":fact}</p>${ok?"":'<button class="next" id="nx">Suivant</button>'}`;
+  fb.classList.remove("hide");
+  if(ok||G.mode==="chrono")setTimeout(next,ok?850:1400);
+  else{$("nx").onclick=next;$("nx").focus()}
+}
+$("quit").onclick=()=>{clearInterval(timerId);G=null;show("play")};
+function end(){
+  clearInterval(timerId);
+  const g=G;if(!g)return;G=null;
+  const ratio=g.asked?g.good/g.asked:0;
+  const stars=g.mode==="chrono"?(g.good>=20?3:g.good>=12?2:g.good>=5?1:0):(ratio>=.9?3:ratio>=.7?2:ratio>=.4?1:0);
+  const xp=g.score;S.xp+=xp;
+  const t=today(),y=new Date();y.setDate(y.getDate()-1);
+  if(S.last!==t){S.streak=S.last===today(y)?S.streak+1:1;S.last=t}
+  const bk=g.mode+"-"+g.lvl;const rec=g.score>(S.best[bk]||0);if(rec)S.best[bk]=g.score;
+  save();renderHeader();
+  show("end");
+  const star='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></svg>';
+  $("stars").innerHTML=[0,1,2].map(i=>star.replace("<svg",`<svg class="${i<stars?"on":""}" style="animation-delay:${i*.15}s"`)).join("");
+  $("endTitle").textContent=["Continue, ça va venir","Bon début","Très bien joué","Parfait !"][stars];
+  $("endSub").textContent=(g.mode==="chrono"?`${g.good} bonnes réponses en 60 secondes.`:`${g.good} bonne${g.good>1?"s":""} réponse${g.good>1?"s":""} sur ${g.asked}.`)+(rec&&g.score?" Nouveau record pour ce jeu !":"");
+  $("endNums").innerHTML=[[g.score,"points"],[g.maxCombo,"meilleure série"],[S.streak,S.streak>1?"jours d'affilée":"jour d'affilée"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+  $("missWrap").innerHTML=g.miss.length?`<p class="endsub" style="margin-bottom:10px">À revoir (touche pour la fiche) :</p><div class="miss">${g.miss.map(z=>{const e=BYZ[z];return`<button data-z="${z}" style="--cc:${cv(e)}"><i>${e.s}</i>${e.n}</button>`}).join("")}</div>`:"";
+  $("missWrap").querySelectorAll("button").forEach(b=>b.onclick=()=>openCard(BYZ[b.dataset.z]));
+  if(stars>=2){sfx.win();confetti()}
+  $("again").onclick=()=>start(g.mode);
+  $("home").onclick=()=>show("play");
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const cols=["#ffd23f","#ff6b6b","#4dabf7","#38d9a9","#9775fa","#f783ac"];
+  $("confetti").innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.random()*6|0]};animation-duration:${1.8+Math.random()*1.6}s;animation-delay:${Math.random()*.6}s"></i>`).join("");
+  setTimeout(()=>$("confetti").innerHTML="",4200);
+}
+
+// ---------- Démarrage ----------
+muteIcon();renderPlay();renderTable();
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
 </script>
-</body></html>
+</body>
+</html>
