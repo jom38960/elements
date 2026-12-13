@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.json">
+<title>Éléments — apprendre le tableau périodique</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--line:#293952;--accent:#70e1c1;--good:#64d6a5;--bad:#ff7b83;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#213451 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.app{max-width:1180px;margin:auto;padding:20px 22px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#70e1c1,#5e9dff);display:grid;place-items:center;color:#071321;font-weight:900;font-size:19px;box-shadow:0 8px 30px #70e1c133}.brand h1{font-size:20px;letter-spacing:.08em;margin:0}.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:0}.topright{color:var(--muted);font-size:13px}
+.hero{padding:26px 28px;border:1px solid #30445e;border-radius:24px;background:linear-gradient(120deg,#1c3048,#142337 65%,#183b43);margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #70e1c122;border-radius:50%;right:-65px;top:-95px;box-shadow:0 0 0 25px #70e1c10b,0 0 0 50px #70e1c108}.eyebrow{color:var(--accent);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:9px 0 10px;max-width:650px}.hero p{color:#bdcbe0;max-width:650px;margin:0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.stat{background:#ffffff0d;border:1px solid #ffffff16;border-radius:12px;padding:9px 13px;min-width:105px}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px;margin-bottom:8px}.tab{background:transparent;color:var(--muted);padding:10px 15px;border-radius:12px;white-space:nowrap;font-weight:650}.tab.active{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px #344862}
+.view{display:none}.view.active{display:block}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:12px 0 16px}.section-head h3{margin:0;font-size:21px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.btn{padding:11px 16px;border-radius:12px;background:var(--accent);color:#082019;font-weight:800}.btn.secondary{background:#263850;color:var(--text);border:1px solid #3b506b}.btn:disabled{opacity:.45;cursor:not-allowed}
+.periodic-wrap{overflow-x:auto;padding:3px 2px 12px}.periodic{display:grid;grid-template-columns:repeat(18,minmax(45px,1fr));gap:5px;min-width:900px}.element{aspect-ratio:1/1;min-width:0;border-radius:9px;border:1px solid #ffffff18;background:var(--cat);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .15s,filter .15s;position:relative}.element:hover{transform:translateY(-3px);filter:brightness(1.18)}.element .num{font-size:9px;opacity:.8}.element .sym{font-size:clamp(13px,1.4vw,19px);font-weight:850;line-height:1}.element .ename{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.element.empty{visibility:hidden}.element.placeholder{background:#25354b;border:1px dashed #536780;color:#b9c9df}.element.learned:after{content:"✓";position:absolute;right:4px;top:2px;font-size:10px;color:#071b16;font-weight:900}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.detail{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:none}.detail.show{display:flex;gap:18px;align-items:center}.detail-symbol{font-size:42px;font-weight:900;min-width:70px;text-align:center}.detail h4{margin:0;font-size:20px}.detail p{margin:3px 0;color:var(--muted);font-size:13px}
+.quiz-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:16px}.quiz-card,.side-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}.progress{height:7px;background:#29384e;border-radius:10px;overflow:hidden;margin:12px 0 22px}.progress div{height:100%;width:0;background:linear-gradient(90deg,#70e1c1,#78a9ff);transition:width .25s}.q-label{color:var(--accent);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}.question{font-size:clamp(23px,3vw,32px);font-weight:800;margin:12px 0 20px;line-height:1.2}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{padding:14px 12px;text-align:left;background:#1d2c42;border:1px solid #344963;border-radius:12px;min-height:56px;font-weight:650}.answer:hover{border-color:var(--accent)}.answer.correct{background:#173d35;border-color:var(--good)}.answer.wrong{background:#45272f;border-color:var(--bad)}.feedback{min-height:28px;margin:14px 0 4px;color:var(--muted);font-size:14px}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}.quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.side-card h4{margin:0 0 8px}.side-card p{color:var(--muted);font-size:13px}.side-big{font-size:35px;font-weight:900;color:var(--accent);margin:14px 0 0}.mode-list{display:grid;gap:8px;margin-top:15px}.mode{padding:12px;border-radius:12px;background:#1c2b40;border:1px solid #344963;text-align:left}.mode.active{border-color:var(--accent);background:#203b45}.mode b{display:block}.mode small{color:var(--muted)}
+.learn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.learn-card{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:16px}.learn-card .n{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.1em}.learn-card h4{margin:6px 0}.learn-card p{color:var(--muted);font-size:13px;margin:0}
+.search{width:100%;max-width:340px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#23364d;border:1px solid #526982;padding:10px 16px;border-radius:12px;display:none;box-shadow:0 12px 40px #0007}
+footer{text-align:center;color:#71839e;font-size:11px;margin-top:30px}
+@media(max-width:720px){.app{padding:14px 13px 35px}.hero{padding:22px 20px}.topright{display:none}.quiz-layout{grid-template-columns:1fr}.learn-grid{grid-template-columns:1fr}.answers{grid-template-columns:1fr 1fr}.section-head{align-items:start;flex-direction:column}.search{max-width:none}.detail.show{align-items:flex-start}.periodic{min-width:850px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">El</div><div><h1>ÉLÉMENTS</h1><small>La chimie, élémentaire.</small></div></div><div class="topright">Ton laboratoire de mémorisation · v1.0</div></header>
+<section class="hero"><div class="eyebrow">Apprendre à son rythme</div><h2>118 éléments. Une logique à découvrir.</h2><p>Explore le tableau, repère les familles et entraîne ta mémoire avec des mini-défis. Pas besoin de connaître la chimie pour commencer.</p><div class="stats"><div class="stat"><b id="knownStat">0 / 118</b><span>éléments découverts</span></div><div class="stat"><b id="scoreStat">0</b><span>bonnes réponses</span></div><div class="stat"><b id="streakStat">0</b><span>meilleure série</span></div></div></section>
+<nav class="tabs"><button class="tab active" data-tab="table">Le tableau</button><button class="tab" data-tab="quiz">S'entraîner</button><button class="tab" data-tab="guide">Comprendre</button></nav>
+<section id="table" class="view active">
+<div class="section-head"><div><h3>Le tableau périodique</h3><p>Touche une case pour découvrir l'élément. Fais défiler horizontalement sur mobile.</p></div><input id="search" class="search" placeholder="Rechercher un élément ou un symbole…"></div>
+<div class="legend" id="legend"></div><div class="periodic-wrap"><div class="periodic" id="periodic"></div></div>
+<div class="detail" id="detail"><div class="detail-symbol" id="dSym"></div><div><h4 id="dName"></h4><p id="dMeta"></p><p id="dDesc"></p></div></div>
+</section>
+<section id="quiz" class="view">
+<div class="section-head"><div><h3>Le laboratoire de mémoire</h3><p>Des questions courtes pour ancrer les symboles et les noms.</p></div></div>
+<div class="quiz-layout"><div class="quiz-card"><div class="q-label" id="qType">Défi · nom → symbole</div><div class="progress"><div id="progressBar"></div></div><div class="question" id="question">Quel est le symbole de l'oxygène ?</div><div class="answers" id="answers"></div><div class="feedback" id="feedback">Choisis une réponse pour commencer.</div><div class="quiz-actions"><span id="roundCount" style="color:var(--muted);font-size:12px">Question 1</span><button class="btn" id="next" disabled>Question suivante</button></div></div>
+<aside class="side-card"><h4>Choisir son entraînement</h4><p>Commence par les éléments les plus connus, puis élargis progressivement.</p><div class="mode-list"><button class="mode active" data-mode="easy"><b>Débutant</b><small>Les 20 premiers éléments</small></button><button class="mode" data-mode="all"><b>Table complète</b><small>Les 118 éléments</small></button><button class="mode" data-mode="symbols"><b>Symboles pièges</b><small>Les symboles moins intuitifs</small></button></div><div class="side-big" id="accuracy">—</div><p>Précision sur cette session</p></aside></div>
+</section>
+<section id="guide" class="view">
+<div class="section-head"><div><h3>Comprendre avant de mémoriser</h3><p>Le tableau n'est pas une liste arbitraire : son organisation raconte quelque chose.</p></div></div>
+<div class="learn-grid">
+<article class="learn-card"><div class="n">01 · LES LIGNES</div><h4>Les périodes</h4><p>Les 7 lignes indiquent le nombre de couches électroniques occupées par les électrons d'un atome.</p></article>
+<article class="learn-card"><div class="n">02 · LES COLONNES</div><h4>Les familles</h4><p>Les éléments d'une même colonne ont souvent des propriétés chimiques proches. Ils se comportent un peu comme des cousins.</p></article>
+<article class="learn-card"><div class="n">03 · LE NUMÉRO</div><h4>Le numéro atomique</h4><p>Il correspond au nombre de protons dans le noyau. Il définit l'identité de l'élément : 1 proton, c'est toujours de l'hydrogène.</p></article>
+<article class="learn-card"><div class="n">04 · LES MÉTAUX</div><h4>La grande majorité</h4><p>La plupart des éléments sont des métaux, situés à gauche et au centre. Ils conduisent généralement chaleur et électricité.</p></article>
+<article class="learn-card"><div class="n">05 · LES GAZ NOBLES</div><h4>La colonne 18</h4><p>Hélium, néon, argon… Ces gaz sont très peu réactifs dans les conditions ordinaires. Ils ferment chaque période.</p></article>
+<article class="learn-card"><div class="n">06 · LES TERRES RARES</div><h4>Les deux rangées du bas</h4><p>Lanthanoïdes et actinoïdes sont placés en dessous pour rendre le tableau plus compact. Ils appartiennent en réalité aux périodes 6 et 7.</p></article>
+</div>
+</section>
+<footer>ÉLÉMENTS · Outil pédagogique indépendant · Les couleurs représentent les grandes familles chimiques.</footer>
+</div><div class="toast" id="toast"></div>
+<script>
+const raw = [
+[1,"H","Hydrogène","nonmetal",1,1],[2,"He","Hélium","noble",1,18],
+[3,"Li","Lithium","alkali",2,1],[4,"Be","Béryllium","alkaline",2,2],[5,"B","Bore","metalloid",2,13],[6,"C","Carbone","nonmetal",2,14],[7,"N","Azote","nonmetal",2,15],[8,"O","Oxygène","nonmetal",2,16],[9,"F","Fluor","halogen",2,17],[10,"Ne","Néon","noble",2,18],
+[11,"Na","Sodium","alkali",3,1],[12,"Mg","Magnésium","alkaline",3,2],[13,"Al","Aluminium","post",3,13],[14,"Si","Silicium","metalloid",3,14],[15,"P","Phosphore","nonmetal",3,15],[16,"S","Soufre","nonmetal",3,16],[17,"Cl","Chlore","halogen",3,17],[18,"Ar","Argon","noble",3,18],
+[19,"K","Potassium","alkali",4,1],[20,"Ca","Calcium","alkaline",4,2],[21,"Sc","Scandium","transition",4,3],[22,"Ti","Titane","transition",4,4],[23,"V","Vanadium","transition",4,5],[24,"Cr","Chrome","transition",4,6],[25,"Mn","Manganèse","transition",4,7],[26,"Fe","Fer","transition",4,8],[27,"Co","Cobalt","transition",4,9],[28,"Ni","Nickel","transition",4,10],[29,"Cu","Cuivre","transition",4,11],[30,"Zn","Zinc","transition",4,12],[31,"Ga","Gallium","post",4,13],[32,"Ge","Germanium","metalloid",4,14],[33,"As","Arsenic","metalloid",4,15],[34,"Se","Sélénium","nonmetal",4,16],[35,"Br","Brome","halogen",4,17],[36,"Kr","Krypton","noble",4,18],
+[37,"Rb","Rubidium","alkali",5,1],[38,"Sr","Strontium","alkaline",5,2],[39,"Y","Yttrium","transition",5,3],[40,"Zr","Zirconium","transition",5,4],[41,"Nb","Niobium","transition",5,5],[42,"Mo","Molybdène","transition",5,6],[43,"Tc","Technétium","transition",5,7],[44,"Ru","Ruthénium","transition",5,8],[45,"Rh","Rhodium","transition",5,9],[46,"Pd","Palladium","transition",5,10],[47,"Ag","Argent","transition",5,11],[48,"Cd","Cadmium","transition",5,12],[49,"In","Indium","post",5,13],[50,"Sn","Étain","post",5,14],[51,"Sb","Antimoine","metalloid",5,15],[52,"Te","Tellure","metalloid",5,16],[53,"I","Iode","halogen",5,17],[54,"Xe","Xénon","noble",5,18],
+[55,"Cs","Césium","alkali",6,1],[56,"Ba","Baryum","alkaline",6,2],[57,"La","Lanthane","lanth",8,3],[58,"Ce","Cérium","lanth",8,4],[59,"Pr","Praséodyme","lanth",8,5],[60,"Nd","Néodyme","lanth",8,6],[61,"Pm","Prométhium","lanth",8,7],[62,"Sm","Samarium","lanth",8,8],[63,"Eu","Europium","lanth",8,9],[64,"Gd","Gadolinium","lanth",8,10],[65,"Tb"," terbium","lanth",8,11],[66,"Dy","Dysprosium","lanth",8,12],[67,"Ho","Holmium","lanth",8,13],[68,"Er","Erbium","lanth",8,14],[69,"Tm","Thulium","lanth",8,15],[70,"Yb","Ytterbium","lanth",8,16],[71,"Lu","Lutécium","lanth",8,17],
+[72,"Hf","Hafnium","transition",6,4],[73,"Ta","Tantale","transition",6,5],[74,"W","Tungstène","transition",6,6],[75,"Re","Rhénium","transition",6,7],[76,"Os","Osmium","transition",6,8],[77,"Ir","Iridium","transition",6,9],[78,"Pt","Platine","transition",6,10],[79,"Au","Or","transition",6,11],[80,"Hg","Mercure","transition",6,12],[81,"Tl","Thallium","post",6,13],[82,"Pb","Plomb","post",6,14],[83,"Bi","Bismuth","post",6,15],[84,"Po","Polonium","post",6,16],[85,"At","Astate","halogen",6,17],[86,"Rn","Radon","noble",6,18],
+[87,"Fr","Francium","alkali",7,1],[88,"Ra","Radium","alkaline",7,2],[89,"Ac","Actinium","act",9,3],[90,"Th","Thorium","act",9,4],[91,"Pa","Protactinium","act",9,5],[92,"U","Uranium","act",9,6],[93,"Np","Neptunium","act",9,7],[94,"Pu","Plutonium","act",9,8],[95,"Am","Américium","act",9,9],[96,"Cm","Curium","act",9,10],[97,"Bk","Berkélium","act",9,11],[98,"Cf","Californium","act",9,12],[99,"Es","Einsteinium","act",9,13],[100,"Fm","Fermium","act",9,14],[101,"Md","Mendélévium","act",9,15],[102,"No","Nobélium","act",9,16],[103,"Lr","Lawrencium","act",9,17],
+[104,"Rf","Rutherfordium","transition",7,4],[105,"Db","Dubnium","transition",7,5],[106,"Sg","Seaborgium","transition",7,6],[107,"Bh","Bohrium","transition",7,7],[108,"Hs","Hassium","transition",7,8],[109,"Mt","Meitnérium","transition",7,9],[110,"Ds"," darmstadtium","transition",7,10],[111,"Rg","Roentgenium","transition",7,11],[112,"Cn","Copernicium","transition",7,12],[113,"Nh","Nihonium","post",7,13],[114,"Fl","Flérovium","post",7,14],[115,"Mc","Moscovium","post",7,15],[116,"Lv","Livermorium","post",7,16],[117,"Ts","Tennesse","halogen",7,17],[118,"Og","Oganesson","noble",7,18]
+];
+const names={nonmetal:"Autres non-métaux",noble:"Gaz nobles",alkali:"Métaux alcalins",alkaline:"Métaux alcalino-terreux",metalloid:"Métalloïdes",halogen:"Halogènes",transition:"Métaux de transition",post:"Métaux post-transition",lanth:"Lanthanoïdes",act:"Actinoïdes"};
+const colors={nonmetal:"#315d72",noble:"#496caa",alkali:"#9a563e",alkaline:"#a47a39",metalloid:"#647d4e",halogen:"#79549c",transition:"#315d88",post:"#537b78",lanth:"#795d8c",act:"#9a536e"};
+const elements=raw.map(x=>({n:x[0],s:x[1],name:x[2].replace(/^ | $/g,""),cat:x[3],r:x[4],c:x[5]}));
+const $=id=>document.getElementById(id);let selected=null,mode="easy",current=null,answered=false,round=0,correct=0,attempts=0,streak=0,best=0;
+let learned=JSON.parse(localStorage.getItem("el-learned")||"[]");
+let totalCorrect=Number(localStorage.getItem("el-correct")||0);
+function save(){localStorage.setItem("el-learned",JSON.stringify(learned));localStorage.setItem("el-correct",totalCorrect);$("knownStat").textContent=learned.length+" / 118";$("scoreStat").textContent=totalCorrect;$("streakStat").textContent=best}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
+function buildTable(filter=""){
+ const grid=$("periodic");grid.innerHTML="";
+ const map=new Map(elements.map(e=>[e.r+"-"+e.c,e]));
+ for(let r=1;r<=9;r++)for(let c=1;c<=18;c++){
+  const e=map.get(r+"-"+c);
+  if(!e){continue}
+  const show=!filter||e.name.toLocaleLowerCase("fr").includes(filter.toLocaleLowerCase("fr"))||e.s.toLowerCase().includes(filter.toLowerCase())||String(e.n)===filter;
+  const b=document.createElement("button");b.className="element"+(learned.includes(e.n)?" learned":"");b.style.cssText=`grid-row:${r};grid-column:${c};--cat:${colors[e.cat]};${show?"":"opacity:.13"}`;
+  b.innerHTML=`<span class="num">${e.n}</span><span class="sym">${e.s}</span><span class="ename">${e.name}</span>`;b.title=e.name;b.onclick=()=>showDetail(e);grid.append(b);
+ }
+}
+function showDetail(e){selected=e;$("detail").classList.add("show");$("dSym").textContent=e.s;$("dSym").style.color=colors[e.cat];$("dName").textContent=e.name;$("dMeta").textContent=`N° atomique ${e.n} · Période ${e.r>7?(e.r===8?6:7):e.r} · Groupe ${e.c} · ${names[e.cat]}`;$("dDesc").textContent=`Son symbole est ${e.s}. ${e.n===1?"C'est le premier élément du tableau.":`Il possède ${e.n} proton${e.n>1?"s":""} dans son noyau.`}`;if(!learned.includes(e.n)){learned.push(e.n);save();buildTable($("search").value)}}
+function buildLegend(){$("legend").innerHTML=Object.entries(names).map(([k,v])=>`<span><i class="dot" style="background:${colors[k]}"></i>${v}</span>`).join("")}
+function pool(){if(mode==="easy")return elements.filter(e=>e.n<=20);if(mode==="symbols")return elements.filter(e=>["Na","K","Fe","Cu","Ag","Sn","Sb","W","Au","Hg","Pb"].includes(e.s));return elements}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function newQuestion(){
+ const p=pool();current=p[Math.floor(Math.random()*p.length)];answered=false;round++;
+ const askSymbol=Math.random()>.45;$("qType").textContent=askSymbol?"Défi · nom → symbole":"Défi · symbole → nom";
+ $("question").textContent=askSymbol?`Quel est le symbole de ${current.name} ?`:`À quel élément correspond ${current.s} ?`;
+ let opts=shuffle([current,...shuffle(p.filter(e=>e.n!==current.n)).slice(0,3)]);
+ $("answers").innerHTML="";opts.forEach(e=>{const b=document.createElement("button");b.className="answer";b.textContent=askSymbol?e.s:e.name;b.onclick=()=>answer(b,e,askSymbol);$("answers").append(b)});
+ $("feedback").textContent="Choisis une réponse."; $("feedback").className="feedback";$("next").disabled=true;$("roundCount").textContent="Question "+round;$("progressBar").style.width=((round-1)%10+1)*10+"%";
+}
+function answer(btn,e,askSymbol){if(answered)return;answered=true;attempts++;const ok=e.n===current.n;[...$("answers").children].forEach(b=>{if(b.textContent===(askSymbol?current.s:current.name))b.classList.add("correct");b.disabled=true});if(ok){btn.classList.add("correct");correct++;totalCorrect++;streak++;best=Math.max(best,streak);$("feedback").textContent="Exact. "+current.name+" — "+current.s+"."; $("feedback").className="feedback good"}else{btn.classList.add("wrong");streak=0;$("feedback").textContent=`Pas tout à fait. La bonne réponse est ${askSymbol?current.s:current.name}.`; $("feedback").className="feedback bad"}$("accuracy").textContent=Math.round(correct/attempts*100)+"%";$("next").disabled=false;save()}
+$("next").onclick=newQuestion;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));mode=b.dataset.mode;round=0;newQuestion()});
+$("search").addEventListener("input",e=>buildTable(e.target.value.trim()));
+buildLegend();buildTable();save();newQuestion();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
